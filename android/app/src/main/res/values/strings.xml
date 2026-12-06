@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Racked</string>
+    <string name="title_activity_main">Racked</string>
+    <string name="package_name">com.rackedfitness.app</string>
+    <string name="custom_url_scheme">com.rackedfitness.app</string>
+</resources>
