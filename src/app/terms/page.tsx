@@ -59,8 +59,9 @@ export default function TermsPage() {
             <li>Attempt to scrape, abuse, or overload the service</li>
           </ul>
           <p className="mt-1 text-muted">
-            We may remove content, or suspend or terminate accounts, that violate these terms — including in
-            response to a report from another user.
+            Racked has zero tolerance for objectionable content or abusive users. Objectionable language is filtered
+            automatically, and you can report any post, comment, review or profile and block any user. We review
+            reports within 24 hours and remove content, or suspend or terminate accounts, that violate these terms.
           </p>
         </section>
 
