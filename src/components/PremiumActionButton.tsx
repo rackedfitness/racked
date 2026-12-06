@@ -18,18 +18,15 @@ export default function PremiumActionButton({
     setLoading(true);
     setError(null);
     try {
-      // Apple requires digital subscriptions purchased *inside* the app to
-      // go through their own In-App Purchase system — launching Stripe
-      // Checkout from the native wrapper isn't allowed. Managing an
-      // existing subscription (the "portal" mode) isn't a new purchase, so
-      // that's left alone; only "checkout" is gated here.
-      if (mode === "checkout") {
-        const { Capacitor } = await import("@capacitor/core");
-        if (Capacitor.isNativePlatform()) {
-          setError("Subscribe from racked-xyao.vercel.app in your browser — this can't be purchased in the app.");
-          setLoading(false);
-          return;
-        }
+      // Stripe is web-only: inside the native app, purchases go through the
+      // App Store / Google Play (PremiumPurchasePanel never renders this
+      // button there). This is a last-resort guard, and deliberately doesn't
+      // point users anywhere else to buy — Apple forbids that (3.1.1(a)).
+      const { Capacitor } = await import("@capacitor/core");
+      if (Capacitor.isNativePlatform()) {
+        setError("This option isn't available in the app.");
+        setLoading(false);
+        return;
       }
 
       const res = await fetch(`/api/stripe/${mode}`, { method: "POST" });

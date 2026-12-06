@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { GYM_TAGS } from "@/lib/gymTags";
+import { cleanText } from "@/lib/contentFilter";
 
 const VALID_TAGS = new Set<string>(GYM_TAGS.map((t) => t.value));
 
@@ -51,7 +52,7 @@ export async function submitGymReview(input: {
       lng: input.lng ?? null,
       user_id: user.id,
       rating,
-      body: input.body?.trim().slice(0, 1000) || null,
+      body: cleanText(input.body?.trim().slice(0, 1000)) || null,
       tags,
       updated_at: new Date().toISOString(),
     },

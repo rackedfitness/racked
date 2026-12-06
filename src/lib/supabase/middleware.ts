@@ -10,6 +10,7 @@ const PUBLIC_PATHS = [
   // stay reachable without auth, or every payment confirmation silently
   // gets redirected to /login and Premium never activates.
   "/api/stripe/webhook",
+  "/api/revenuecat/webhook",
   // Legal pages need to be readable by app store reviewers and prospective
   // users who don't have (or haven't made) an account yet.
   "/privacy",

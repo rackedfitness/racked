@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { assertUuid } from "@/lib/validation";
+import { cleanText } from "@/lib/contentFilter";
 
 type SupabaseServerClient = Awaited<ReturnType<typeof createClient>>;
 
@@ -133,9 +134,10 @@ export async function addComment(workoutId: string, formData: FormData) {
   } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  const body = String(formData.get("body") ?? "").trim();
-  if (!body) throw new Error("Comment can't be empty.");
-  if (body.length > 500) throw new Error("Comment is too long.");
+  const rawBody = String(formData.get("body") ?? "").trim();
+  if (!rawBody) throw new Error("Comment can't be empty.");
+  if (rawBody.length > 500) throw new Error("Comment is too long.");
+  const body = cleanText(rawBody);
 
   const { data: workout } = await supabase.from("workouts").select("user_id").eq("id", workoutId).single();
   if (workout && workout.user_id !== user.id && (await isBlockedEitherWay(supabase, user.id, workout.user_id))) {

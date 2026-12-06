@@ -1604,3 +1604,103 @@ as $$
 $$;
 revoke all on function public.reviewed_gyms() from public, anon;
 grant execute on function public.reviewed_gyms() to authenticated;
+
+-- =========================================
+-- App Review guideline 1.2: reporting gym reviews + hiding blocked users'
+-- reviews. Safe to re-run.
+-- =========================================
+alter table public.reports
+  add column if not exists gym_review_id uuid references public.gym_reviews(id) on delete cascade;
+
+-- Return type changes (new columns), so it has to be dropped first.
+drop function if exists public.admin_list_reports();
+create function public.admin_list_reports()
+returns table (
+  id uuid,
+  reporter_username text,
+  reported_username text,
+  workout_id uuid,
+  workout_title text,
+  comment_id uuid,
+  comment_body text,
+  gym_review_id uuid,
+  gym_review_body text,
+  gym_review_gym_name text,
+  reason text,
+  status text,
+  created_at timestamptz
+)
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if not public.is_admin_with_mfa() then
+    raise exception 'Not authorized';
+  end if;
+
+  return query
+  select
+    r.id,
+    reporter.username,
+    -- Gym reviews are anonymous to users, but admins need to know whose
+    -- review was reported in order to act on it.
+    coalesce(reported.username, review_author.username),
+    r.workout_id,
+    w.title,
+    r.comment_id,
+    c.body,
+    r.gym_review_id,
+    gr.body,
+    gr.gym_name,
+    r.reason,
+    r.status,
+    r.created_at
+  from public.reports r
+  left join public.profiles reporter on reporter.id = r.reporter_id
+  left join public.profiles reported on reported.id = r.reported_user_id
+  left join public.workouts w on w.id = r.workout_id
+  left join public.workout_comments c on c.id = r.comment_id
+  left join public.gym_reviews gr on gr.id = r.gym_review_id
+  left join public.profiles review_author on review_author.id = gr.user_id
+  order by r.created_at desc;
+end;
+$$;
+
+grant execute on function public.admin_list_reports() to authenticated;
+
+create or replace function public.admin_delete_gym_review(p_review_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if not public.is_admin_with_mfa() then
+    raise exception 'Not authorized';
+  end if;
+
+  delete from public.gym_reviews where id = p_review_id;
+end;
+$$;
+
+grant execute on function public.admin_delete_gym_review(uuid) to authenticated;
+
+-- Same as before, but reviews by anyone you've blocked (or who blocked you)
+-- are left out, so blocking works on anonymous reviews too.
+create or replace function public.gym_reviews_for_place(p_place_id text)
+returns table (id uuid, rating int, body text, tags text[], created_at timestamptz, updated_at timestamptz, is_mine boolean)
+language sql stable security definer set search_path = public
+as $$
+  select r.id, r.rating, r.body, r.tags, r.created_at, r.updated_at, r.user_id = auth.uid()
+  from public.gym_reviews r
+  where r.place_id = p_place_id
+    and not exists (
+      select 1 from public.blocks b
+      where (b.blocker_id = auth.uid() and b.blocked_id = r.user_id)
+         or (b.blocker_id = r.user_id and b.blocked_id = auth.uid())
+    )
+  order by r.created_at desc;
+$$;
+revoke all on function public.gym_reviews_for_place(text) from public, anon;
+grant execute on function public.gym_reviews_for_place(text) to authenticated;

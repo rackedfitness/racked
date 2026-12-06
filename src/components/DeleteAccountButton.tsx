@@ -27,6 +27,10 @@ export default function DeleteAccountButton() {
         This permanently deletes your account, login, and everything tied to it — not just your workouts. This
         can&rsquo;t be undone.
       </span>
+      <span className="text-xs text-muted">
+        A web subscription is canceled automatically. If you subscribed through an app store, cancel it
+        in that store&rsquo;s subscription settings too — we can&rsquo;t cancel store billing for you.
+      </span>
       {error && <p className="text-sm text-red-400">{error}</p>}
       <div className="flex items-center gap-2">
         <button

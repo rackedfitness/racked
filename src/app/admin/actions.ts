@@ -14,6 +14,10 @@ export type ReportRow = {
   workout_title: string | null;
   comment_id: string | null;
   comment_body: string | null;
+  // Present once the gym-review-reports migration has been run.
+  gym_review_id?: string | null;
+  gym_review_body?: string | null;
+  gym_review_gym_name?: string | null;
   reason: string;
   status: "open" | "reviewed" | "dismissed";
   created_at: string;
@@ -64,6 +68,14 @@ export async function adminDeleteComment(commentId: string) {
   const { error } = await supabase.rpc("admin_delete_comment", { p_comment_id: commentId });
   if (error) throw new Error(error.message);
   revalidatePath("/admin");
+}
+
+export async function adminDeleteGymReview(reviewId: string) {
+  const supabase = await requireAdmin();
+  const { error } = await supabase.rpc("admin_delete_gym_review", { p_review_id: reviewId });
+  if (error) throw new Error(error.message);
+  revalidatePath("/admin");
+  revalidatePath("/gyms");
 }
 
 // One-time (or re-runnable) backfill for workouts.pr_count on rows saved

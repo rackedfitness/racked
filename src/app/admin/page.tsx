@@ -2,7 +2,13 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient, getMyPrivateProfile } from "@/lib/supabase/server";
 import AdminMfaGate from "@/components/AdminMfaGate";
-import { getReports, updateReportStatus, adminDeleteWorkout, adminDeleteComment } from "@/app/admin/actions";
+import {
+  getReports,
+  updateReportStatus,
+  adminDeleteWorkout,
+  adminDeleteComment,
+  adminDeleteGymReview,
+} from "@/app/admin/actions";
 import SubmitButton from "@/components/SubmitButton";
 import BackfillPrCountsButton from "@/components/BackfillPrCountsButton";
 import { ArrowLeftIcon } from "@/components/UIIcons";
@@ -94,6 +100,11 @@ export default async function AdminPage() {
                     &ldquo;{r.comment_body}&rdquo;
                   </div>
                 )}
+                {r.gym_review_id && (
+                  <div className="rounded-md border border-card-border bg-background p-2 text-sm text-muted">
+                    Gym review{r.gym_review_gym_name ? ` of ${r.gym_review_gym_name}` : ""}: &ldquo;{r.gym_review_body}&rdquo;
+                  </div>
+                )}
 
                 <div className="flex flex-wrap gap-2 border-t border-card-border pt-2">
                   {r.status === "open" && (
@@ -121,6 +132,13 @@ export default async function AdminPage() {
                     <form action={adminDeleteComment.bind(null, r.comment_id)}>
                       <SubmitButton className="rounded-md border border-red-950 px-2.5 py-1 text-xs font-medium text-red-400">
                         Delete comment
+                      </SubmitButton>
+                    </form>
+                  )}
+                  {r.gym_review_id && (
+                    <form action={adminDeleteGymReview.bind(null, r.gym_review_id)}>
+                      <SubmitButton className="rounded-md border border-red-950 px-2.5 py-1 text-xs font-medium text-red-400">
+                        Delete review
                       </SubmitButton>
                     </form>
                   )}

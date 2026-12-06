@@ -11,6 +11,7 @@ import { computePREvents, formatDuration, formatVolume, formatWorkoutDuration, t
 import { estimateCaloriesForCardioSet } from "@/lib/calories";
 import { formatWeight } from "@/lib/units";
 import { toggleLike, addComment, deleteComment } from "@/app/social/actions";
+import { getMutualBlockedIds } from "@/app/moderation/actions";
 import { HeartIcon } from "@/components/UIIcons";
 import { computeRankUpEvents, type Sex } from "@/lib/rankSystem";
 import RankUpRecap from "@/components/RankUpRecap";
@@ -48,7 +49,7 @@ export default async function WorkoutDetailPage({
     { data: allWorkouts },
     { count: likeCount },
     { data: myLike },
-    { data: comments },
+    { data: allComments },
   ] = await Promise.all([
     supabase.from("profiles").select("username, display_name, avatar_url").eq("id", workout.user_id).single(),
     supabase
@@ -78,6 +79,11 @@ export default async function WorkoutDetailPage({
       .eq("workout_id", id)
       .order("created_at", { ascending: true }),
   ]);
+
+  // Blocking someone hides their comments everywhere, including on other
+  // people's workouts — not just on their own profile.
+  const blockedIds = user ? new Set(await getMutualBlockedIds(user.id)) : new Set<string>();
+  const comments = (allComments ?? []).filter((c) => !blockedIds.has(c.user_id));
 
   const exerciseIds = (workoutExercises ?? []).map((we) => we.id);
   const bodyweightKg = latestMeasurement?.weight_kg ?? null;
@@ -345,18 +351,27 @@ export default async function WorkoutDetailPage({
                 />
                 <div className="min-w-0 flex-1 rounded-lg border border-card-border bg-card p-2.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-sm font-medium">
-                      {commenter?.display_name ?? commenter?.username}
-                    </span>
+                    {commenter?.username ? (
+                      // Links to their profile, where Block / Report user live.
+                      <Link href={`/profile/${commenter.username}`} className="text-sm font-medium">
+                        {commenter.display_name ?? commenter.username}
+                      </Link>
+                    ) : (
+                      <span className="text-sm font-medium">{commenter?.display_name}</span>
+                    )}
                     <span className="shrink-0 text-xs text-muted">
                       {new Date(c.created_at).toLocaleDateString()}
                     </span>
                   </div>
                   <p className="mt-0.5 whitespace-pre-wrap text-sm">{c.body}</p>
-                  {c.user_id === user?.id && (
+                  {c.user_id === user?.id ? (
                     <form action={deleteComment.bind(null, c.id, id)} className="mt-1">
                       <SubmitButton className="text-xs text-muted active:text-red-400">Delete</SubmitButton>
                     </form>
+                  ) : (
+                    <div className="mt-1">
+                      <ReportWorkoutButton commentId={c.id} className="text-xs text-muted" />
+                    </div>
                   )}
                 </div>
               </div>

@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
+import { containsObjectionable } from "@/lib/contentFilter";
 
 function usernameFromEmail(email: string) {
   return email.split("@")[0].toLowerCase().replace(/[^a-z0-9_]/g, "");
@@ -41,6 +42,9 @@ export async function signup(formData: FormData) {
   // client-side, since a raw request could otherwise skip it entirely.
   if (formData.get("agreeToTerms") !== "on") {
     redirect(`/signup?error=${encodeURIComponent("You must confirm you're 13+ and agree to the Terms and Privacy Policy.")}`);
+  }
+  if (containsObjectionable(displayName) || containsObjectionable(username)) {
+    redirect(`/signup?error=${encodeURIComponent("That name or email contains language that isn't allowed on Racked.")}`);
   }
   // NIST SP 800-63B: at least 8 characters, long passphrases allowed, no
   // arbitrary composition rules. (Also set the same minimum in Supabase's

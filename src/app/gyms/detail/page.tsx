@@ -6,6 +6,7 @@ import GymMap from "@/components/GymMapClient";
 import StarRating from "@/components/StarRating";
 import GymReviewForm from "@/components/GymReviewForm";
 import { ArrowLeftIcon } from "@/components/UIIcons";
+import ReportWorkoutButton from "@/components/ReportWorkoutButton";
 
 export default async function GymDetailPage({
   searchParams,
@@ -95,6 +96,9 @@ export default async function GymDetailPage({
                   </div>
                 )}
                 {r.body && <p className="text-sm text-muted">{r.body}</p>}
+                <div>
+                  <ReportWorkoutButton gymReviewId={r.id} className="text-xs text-muted" />
+                </div>
               </div>
             ))}
           </div>

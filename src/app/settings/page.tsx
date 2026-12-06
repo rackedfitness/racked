@@ -11,7 +11,8 @@ import Link from "next/link";
 import { logout } from "@/app/auth/actions";
 import { ArrowLeftIcon } from "@/components/UIIcons";
 
-export default async function SettingsPage() {
+export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+  const { error: formError } = await searchParams;
   const supabase = await createClient();
   const {
     data: { user },
@@ -53,6 +54,10 @@ export default async function SettingsPage() {
         avatarUrl={profile?.avatar_url ?? null}
         name={profile?.display_name ?? profile?.username ?? "?"}
       />
+
+      {formError && (
+        <p className="rounded-md border border-red-900 bg-red-950/40 p-3 text-sm text-red-400">{formError}</p>
+      )}
 
       <form action={updateProfile} className="flex flex-col gap-3 rounded-lg border border-card-border bg-card p-4">
         <label className="text-sm">

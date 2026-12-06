@@ -69,7 +69,11 @@ export default function TermsPage() {
           <ul className="list-disc pl-5 text-muted">
             <li>Racked Premium is a recurring subscription billed through our payment processor (or, where applicable, through the app store you downloaded Racked from)</li>
             <li>Subscriptions renew automatically until canceled</li>
-            <li>You can cancel any time from Settings → Manage subscription; you&rsquo;ll keep access until the end of the current billing period</li>
+            <li>
+              You can cancel any time from Settings → Manage subscription, or, if you subscribed through an app store, in
+              that store&rsquo;s subscription settings (at least 24 hours before the period ends to avoid the next charge);
+              you&rsquo;ll keep access until the end of the current billing period
+            </li>
             <li>
               Payments are non-refundable except where required by law. If you&rsquo;re charged in error (e.g. a
               billing glitch or a cancellation that didn&rsquo;t take effect), contact us at [add your contact

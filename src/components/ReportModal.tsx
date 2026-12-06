@@ -7,12 +7,17 @@ import { useEscapeToClose } from "@/lib/useEscapeToClose";
 export default function ReportModal({
   reportedUserId,
   workoutId,
+  commentId,
+  gymReviewId,
   onClose,
 }: {
   reportedUserId?: string;
   workoutId?: string;
+  commentId?: string;
+  gymReviewId?: string;
   onClose: () => void;
 }) {
+  const subject = commentId ? "comment" : gymReviewId ? "review" : workoutId ? "workout" : "user";
   const [reason, setReason] = useState("");
   const [isPending, startTransition] = useTransition();
   const [done, setDone] = useState(false);
@@ -24,7 +29,7 @@ export default function ReportModal({
     setError(null);
     startTransition(async () => {
       try {
-        await reportContent({ reportedUserId, workoutId, reason });
+        await reportContent({ reportedUserId, workoutId, commentId, gymReviewId, reason });
         setDone(true);
       } catch (err) {
         setError(err instanceof Error ? err.message : "Something went wrong");
@@ -38,7 +43,7 @@ export default function ReportModal({
       onClick={onClose}
       role="dialog"
       aria-modal="true"
-      aria-label={workoutId ? "Report workout" : "Report user"}
+      aria-label={`Report ${subject}`}
     >
       <div
         className="w-full max-w-sm rounded-t-xl border border-card-border bg-card p-4 sm:rounded-xl"
@@ -59,7 +64,7 @@ export default function ReportModal({
           </>
         ) : (
           <>
-            <h2 className="mb-1 text-center font-semibold">Report {workoutId ? "workout" : "user"}</h2>
+            <h2 className="mb-1 text-center font-semibold">Report {subject}</h2>
             <p className="mb-3 text-center text-sm text-muted">Tell us what&rsquo;s wrong — this isn&rsquo;t public.</p>
             <textarea
               value={reason}

@@ -10,12 +10,23 @@ const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY! });
 
 type GeneratedExercise = { name: string; sets: number; reps: number };
 
-export async function generateWorkoutFromEquipment(input: { photoBase64?: string; machineNames?: string }) {
+export async function generateWorkoutFromEquipment(input: {
+  photoBase64?: string;
+  machineNames?: string;
+  // The user agreed (in the consent sheet) to send this to Anthropic. Apple
+  // requires explicit permission before sharing personal data with a
+  // third-party AI (App Review 5.1.2(i)), so nothing is sent without it.
+  aiConsent?: boolean;
+}) {
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) redirect("/login");
+
+  if (input.aiConsent !== true) {
+    throw new Error("Please agree to send your photo or list to our AI provider first.");
+  }
 
   const { data: subscription } = await supabase
     .from("subscriptions")

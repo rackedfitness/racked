@@ -41,6 +41,7 @@ export async function reportContent(input: {
   reportedUserId?: string;
   workoutId?: string;
   commentId?: string;
+  gymReviewId?: string;
   reason: string;
 }) {
   const supabase = await createClient();
@@ -54,12 +55,16 @@ export async function reportContent(input: {
   if (input.reportedUserId) assertUuid(input.reportedUserId, "user");
   if (input.workoutId) assertUuid(input.workoutId, "workout");
   if (input.commentId) assertUuid(input.commentId, "comment");
+  if (input.gymReviewId) assertUuid(input.gymReviewId, "review");
 
   const { error } = await supabase.from("reports").insert({
     reporter_id: user.id,
     reported_user_id: input.reportedUserId ?? null,
     workout_id: input.workoutId ?? null,
     comment_id: input.commentId ?? null,
+    // Only sent when set, so other reports keep working before the
+    // gym_review_id migration has been run.
+    ...(input.gymReviewId ? { gym_review_id: input.gymReviewId } : {}),
     reason,
   });
   if (error) throw new Error(error.message);

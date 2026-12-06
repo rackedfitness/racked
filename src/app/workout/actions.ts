@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { cleanText } from "@/lib/contentFilter";
 import { computeBestEverMap, workoutBestSetPerExercise, type WorkoutLite } from "@/lib/stats";
 
 export type SetInput = {
@@ -35,7 +36,7 @@ async function createTemplateRows(
 
   const { data: template, error: templateError } = await supabase
     .from("workout_templates")
-    .insert({ user_id: userId, name: input.name || "Plan" })
+    .insert({ user_id: userId, name: cleanText(input.name) || "Plan" })
     .select("id")
     .single();
 
@@ -73,11 +74,19 @@ export async function saveWorkout(input: {
 
   if (!user) redirect("/login");
 
-  const usableExercises = input.exercises.filter((e) => e.sets.length > 0);
+  const usableExercises = input.exercises
+    .filter((e) => e.sets.length > 0)
+    .map((e) => ({ ...e, notes: cleanText(e.notes) }));
   if (usableExercises.length === 0) {
     throw new Error("Add at least one set before finishing the workout.");
   }
-
+  // Filter objectionable words out of anything others can see.
+  input = {
+    ...input,
+    title: cleanText(input.title),
+    notes: cleanText(input.notes),
+    alsoSaveAsPlan: input.alsoSaveAsPlan ? { name: cleanText(input.alsoSaveAsPlan.name) } : input.alsoSaveAsPlan,
+  };
   const basePayload = {
     user_id: user.id,
     title: input.title || "Workout",
@@ -237,7 +246,7 @@ export async function renameTemplate(templateId: string, name: string) {
   } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  const trimmed = name.trim();
+  const trimmed = cleanText(name.trim());
   if (!trimmed) throw new Error("Plan name can't be empty.");
 
   const { error } = await supabase

@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { createClient, getMyPrivateProfile } from "@/lib/supabase/server";
 import { createServiceRoleClient } from "@/lib/supabase/serviceRole";
 import { stripe } from "@/lib/stripe";
+import { assertAcceptable } from "@/lib/contentFilter";
 
 // Uploaded files live in public storage buckets that aren't touched by the
 // database's on-delete-cascade chain, so they have to be removed explicitly
@@ -31,6 +32,14 @@ export async function updateProfile(formData: FormData) {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) redirect("/login");
+
+  // This is a plain form action, so report the problem back on the page
+  // rather than throwing into an error screen.
+  try {
+    assertAcceptable({ "display name": displayName });
+  } catch (err) {
+    redirect(`/settings?error=${encodeURIComponent((err as Error).message)}`);
+  }
 
   const fields = {
     display_name: displayName,
