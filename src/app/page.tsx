@@ -26,7 +26,8 @@ export default async function DashboardPage({
   searchParams: Promise<{ demo?: string }>;
 }) {
   const { demo } = await searchParams;
-  const streakDemoMode = demo === "streak";
+  // Filming-only fake streak — never reachable in production builds.
+  const streakDemoMode = process.env.NODE_ENV !== "production" && demo === "streak";
   const supabase = await createClient();
   const user = await getUser();
 

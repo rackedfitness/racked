@@ -67,14 +67,14 @@ export default function TermsPage() {
         <section>
           <h2 className="mb-1 font-semibold text-foreground">6. Premium subscription</h2>
           <ul className="list-disc pl-5 text-muted">
-            <li>Racked Premium is a recurring subscription billed through our payment processor (or, where applicable, through the app store on iOS/Android)</li>
+            <li>Racked Premium is a recurring subscription billed through our payment processor (or, where applicable, through the app store you downloaded Racked from)</li>
             <li>Subscriptions renew automatically until canceled</li>
             <li>You can cancel any time from Settings → Manage subscription; you&rsquo;ll keep access until the end of the current billing period</li>
             <li>
               Payments are non-refundable except where required by law. If you&rsquo;re charged in error (e.g. a
               billing glitch or a cancellation that didn&rsquo;t take effect), contact us at [add your contact
-              email here] and we&rsquo;ll review it. Purchases made through the Apple App Store or Google Play are
-              refunded by Apple/Google under their own policies, not by us directly.
+              email here] and we&rsquo;ll review it. Purchases made through an app store are refunded by that
+              store under its own policies, not by us directly.
             </li>
           </ul>
         </section>

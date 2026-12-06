@@ -36,8 +36,19 @@ export default function PrivacyPage() {
             <li>Workout data: exercises, sets, reps, weights, notes, and any photos you upload</li>
             <li>Body measurements you choose to log (e.g. bodyweight)</li>
             <li>Gym locations you tag on a workout (searched via a third-party places API)</li>
-            <li>If you use the mobile app and connect Apple Health / Google Health Connect, we write your workout duration and calories there — we don&rsquo;t read anything back from Health</li>
-            <li>If you use the AI workout generator (Premium), the photo or equipment list you submit is sent to our AI provider to generate a workout</li>
+            <li>
+              Your device&rsquo;s location, only when you tap &ldquo;Use my location&rdquo; on the gym search: it&rsquo;s sent to
+              our places-search provider to rank nearby gyms and is not stored. You can always search by area name instead
+            </li>
+            <li>
+              If you use the mobile app and turn on health sync, we write your workout duration and calories to your
+              device&rsquo;s health app. The system permission prompt may also ask for read access to workouts and active
+              energy; Racked never reads or uploads that data
+            </li>
+            <li>
+              If you use the AI workout generator (Premium), the photo or equipment list you submit is sent to Anthropic
+              (the Claude API) to generate the workout. Avoid including other people in photos
+            </li>
             <li>Payment information if you subscribe to Premium — this is handled entirely by our payment processor; we never see or store your card details</li>
             <li>
               Basic technical/usage data (e.g. login session cookies) needed to operate the app — see our{" "}
@@ -64,9 +75,20 @@ export default function PrivacyPage() {
         <section>
           <h2 className="mb-1 font-semibold text-foreground">Third parties we share data with</h2>
           <p className="text-muted">
-            We use a small number of service providers to run Racked: a database/hosting provider, a payment
-            processor, an AI provider (only for the AI workout generator), a places-search provider (only for gym
-            tagging), and, if you use the mobile app and opt in, Apple/Google Health. We do not sell your data.
+            We use a small number of service providers to run Racked, and share only what each one needs:
+          </p>
+          <ul className="mt-1 list-disc pl-5 text-muted">
+            <li>Supabase: database, sign-in and photo storage</li>
+            <li>Vercel: app hosting</li>
+            <li>Stripe: subscription payments</li>
+            <li>Anthropic: the AI workout generator, only when you use it</li>
+            <li>Foursquare and LocationIQ: gym and area search, only when you search</li>
+            <li>OpenStreetMap: map tiles on the gym map (receives your IP address and the map area viewed)</li>
+            <li>Your device&rsquo;s health app, only if you turn on health sync in the mobile app</li>
+          </ul>
+          <p className="mt-1 text-muted">
+            We require these providers to protect your data to the same or an equal standard as this policy, and to use
+            it only to provide their service to us. We do not sell your data.
           </p>
         </section>
 
@@ -76,6 +98,11 @@ export default function PrivacyPage() {
             <li>Export your data at any time from Settings</li>
             <li>Clear your workout history while keeping your account, or permanently delete your account entirely (which also cancels any active subscription) — both from Settings</li>
             <li>Block or report other users</li>
+            <li>
+              Withdraw a permission at any time: location, camera, photos, notifications and health access can be turned
+              off in your device&rsquo;s Settings app, and you can simply stop using the AI generator or gym location
+              search
+            </li>
             <li>Choose whether each workout is public or private</li>
             <li>
               Make your account private (new accounts start private), so people must request to follow you and only

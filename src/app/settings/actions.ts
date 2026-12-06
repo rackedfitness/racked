@@ -144,6 +144,24 @@ export async function deleteMyAccount() {
   await Promise.all([removeUserFolder("avatars", user.id), removeUserFolder("workout-photos", user.id)]);
 
   const adminClient = createServiceRoleClient();
+
+  // Custom exercises reference the profile with `on delete set null`, so
+  // deleting the user alone would turn them into public library entries
+  // (leaking their content to everyone) — and the library's unique index on
+  // name can make that conversion fail outright when two users imported the
+  // same name. Remove them explicitly first. Workouts and templates point at
+  // exercises without a cascade, so they have to go before the exercises do
+  // (they'd be cascaded away by the user delete anyway).
+  const cleanup = [
+    () => adminClient.from("workouts").delete().eq("user_id", user.id),
+    () => adminClient.from("workout_templates").delete().eq("user_id", user.id),
+    () => adminClient.from("exercises").delete().eq("created_by", user.id),
+  ];
+  for (const step of cleanup) {
+    const { error: cleanupError } = await step();
+    if (cleanupError) throw new Error(cleanupError.message);
+  }
+
   const { error } = await adminClient.auth.admin.deleteUser(user.id);
   if (error) throw new Error(error.message);
 
