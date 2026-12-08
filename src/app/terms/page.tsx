@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowLeftIcon } from "@/components/UIIcons";
+import { SupportEmail } from "@/components/SupportEmail";
 
 export const metadata = { title: "Terms of Service — Racked" };
 
@@ -20,7 +21,7 @@ export default function TermsPage() {
           <h2 className="mb-1 font-semibold text-foreground">1. Who we are</h2>
           <p className="text-muted">
             Racked is operated by [add your business/legal name here], [add your business address here]. You can
-            reach us at [add your contact email here].
+            reach us at <SupportEmail />.
           </p>
         </section>
 
@@ -77,8 +78,7 @@ export default function TermsPage() {
             </li>
             <li>
               Payments are non-refundable except where required by law. If you&rsquo;re charged in error (e.g. a
-              billing glitch or a cancellation that didn&rsquo;t take effect), contact us at [add your contact
-              email here] and we&rsquo;ll review it. Purchases made through an app store are refunded by that
+              billing glitch or a cancellation that didn&rsquo;t take effect), contact us at <SupportEmail /> and we&rsquo;ll review it. Purchases made through an app store are refunded by that
               store under its own policies, not by us directly.
             </li>
           </ul>
@@ -127,7 +127,7 @@ export default function TermsPage() {
 
         <section>
           <h2 className="mb-1 font-semibold text-foreground">Contact</h2>
-          <p className="text-muted">Questions about these terms? Contact [add your contact email here].</p>
+          <p className="text-muted">Questions about these terms? Contact <SupportEmail />.</p>
         </section>
       </div>
     </div>

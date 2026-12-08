@@ -234,6 +234,9 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
         <Link href="/cookies" className="underline">
           Cookie Policy
         </Link>
+        <Link href="/support" className="underline">
+          Contact support
+        </Link>
       </div>
     </div>
   );

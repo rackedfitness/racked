@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowLeftIcon } from "@/components/UIIcons";
+import { SupportEmail } from "@/components/SupportEmail";
 
 export const metadata = { title: "Cookie Policy — Racked" };
 
@@ -58,7 +59,7 @@ export default function CookiePolicyPage() {
 
         <section>
           <h2 className="mb-1 font-semibold text-foreground">Contact</h2>
-          <p className="text-muted">Questions about this policy? Contact [add your contact email here].</p>
+          <p className="text-muted">Questions about this policy? Contact <SupportEmail />.</p>
         </section>
       </div>
     </div>

@@ -89,7 +89,7 @@ Privacy Policy: https://racked-xyao.vercel.app/privacy
 Also fill in App Store Connect → App Information:
 - **Privacy Policy URL:** `https://racked-xyao.vercel.app/privacy`
 - **Terms of Use (EULA):** use Apple's standard EULA, or set a custom EULA linking to `/terms`
-- **Support URL:** needs a page with your support email — I'll add one once the support address exists.
+- **Support URL:** `https://racked-xyao.vercel.app/support` (support email: rackedtracker@gmail.com)
 
 ## Screenshot captions (first 3 matter most — 90% of shoppers never scroll past them; captions are indexed)
 

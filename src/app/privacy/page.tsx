@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowLeftIcon } from "@/components/UIIcons";
+import { SupportEmail } from "@/components/SupportEmail";
 
 export const metadata = { title: "Privacy Policy — Racked" };
 
@@ -25,7 +26,7 @@ export default function PrivacyPage() {
           <h2 className="mb-1 font-semibold text-foreground">Who we are</h2>
           <p className="text-muted">
             Racked is operated by [add your business/legal name here], [add your business address here]. You can
-            reach us at [add your contact email here].
+            reach us at <SupportEmail />.
           </p>
         </section>
 
@@ -144,7 +145,7 @@ export default function PrivacyPage() {
 
         <section>
           <h2 className="mb-1 font-semibold text-foreground">Contact</h2>
-          <p className="text-muted">Questions about this policy? Contact [add your contact email here].</p>
+          <p className="text-muted">Questions about this policy? Contact <SupportEmail />.</p>
         </section>
       </div>
     </div>

@@ -16,6 +16,7 @@ const PUBLIC_PATHS = [
   "/privacy",
   "/terms",
   "/cookies",
+  "/support",
 ];
 
 export async function updateSession(request: NextRequest) {
